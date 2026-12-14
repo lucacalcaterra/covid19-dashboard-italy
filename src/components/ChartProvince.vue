@@ -2,15 +2,15 @@
   <apexchart
     type="area"
     ref="chart"
-    height="400px"
+    height="400"
     :options="chOptions"
     :series="chSeries"
   ></apexchart>
 </template>
 
 <script>
-import VueApexCharts from "vue-apexcharts";
-var it = require("apexcharts/dist/locales/it.json");
+import VueApexCharts from "vue3-apexcharts";
+import it from "apexcharts/dist/locales/it.json";
 
 export default {
   components: {
@@ -29,14 +29,11 @@ export default {
   computed: {
     chOptions: function () {
       return {
-        ...this.chartOptions,
         ...{
           chart: {
             id: "chart-trendprovince",
             type: "area",
-            /* animations: {
-              enabled: false,
-            }, */
+            animations: { enabled: false },
             locales: [it],
             defaultLocale: "it",
             zoom: {

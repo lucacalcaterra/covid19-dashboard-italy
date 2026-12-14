@@ -1,16 +1,13 @@
-# build stage
-FROM node:lts-alpine as build-stage
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build-stage
 WORKDIR /app
-#ARG VUE_APP_BACKEND_URL                       
-#ENV VUE_APP_GA=$VUE_APP_GA
-COPY .env.local ./
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
+COPY package.json yarn.lock ./
+RUN --mount=type=secret,id=ca_bundle if [ -f /run/secrets/ca_bundle ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca_bundle; fi && yarn install --frozen-lockfile --non-interactive
+COPY index.html vite.config.js ./
+COPY public ./public
+COPY src ./src
+ARG VITE_APP_GA
+RUN yarn build
 
-# production stage
-FROM nginx:stable-alpine as production-stage
+FROM nginx:stable-alpine
 COPY --from=build-stage /app/dist /usr/share/nginx/html
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]

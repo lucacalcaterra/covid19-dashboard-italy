@@ -1,6 +1,6 @@
 <template>
-  <v-app id="app">
-    <v-app-bar app color="primary" dark style="z-index: 1001">
+  <v-app>
+    <v-app-bar color="primary" style="z-index: 1001">
       <div class="d-flex align-center">
         <v-toolbar-title>Dashboard - Covid 19 - ITALIA</v-toolbar-title>
       </div>
@@ -9,8 +9,16 @@
     </v-app-bar>
 
     <v-main>
-      <v-container class="background-white" fluid>
-        <loading :active.sync="isLoading"></loading>
+      <v-container fluid>
+        <p class="text-body-2 mb-3" v-if="jsonTrendNazione.length">
+          Dati al {{ new Date(jsonTrendNazione.at(-1).data).toLocaleDateString('it-IT') }}
+          · <a href="https://github.com/pcm-dpc/COVID-19">Protezione Civile</a>
+          · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        </p>
+        <v-progress-linear v-if="isLoading" indeterminate color="primary" />
+        <v-alert v-if="error" type="error">{{ error }}
+          <v-btn variant="text" @click="loadData">Riprova</v-btn>
+        </v-alert>
         <v-row no-gutters>
           <v-col cols="12">
             <dati-nazionali
@@ -25,19 +33,17 @@
             <v-card
               class="mx-auto pa-2 fill-height"
               :elevation="6"
-              :shaped="false"
             >
               <v-card-subtitle class="text-subtitle-1 pa-1"
                 >Mappa
               </v-card-subtitle>
               <italy-map
-                v-if="!isLoading"
+                v-if="jsonRegioniLatest.length"
                 :jsonRegioniLatest="jsonRegioniLatest"
                 :jsonProvinceLatest="jsonProvinceLatest"
-                :isLoading="isLoading"
               ></italy-map>
               <v-skeleton-loader
-                v-else
+                v-else-if="isLoading"
                 class=""
                 type="card"
               ></v-skeleton-loader>
@@ -54,7 +60,7 @@
               </v-card-subtitle>
               <v-card flat class="mt-5">
                 <chart-trend-nazione
-                  ref="chartTrendNazione"
+                  v-if="jsonTrendNazione.length"
                   :chartData="jsonTrendNazione"
                 ></chart-trend-nazione>
               </v-card>
@@ -64,7 +70,6 @@
             <v-card
               class="mx-auto pa-2 fill-height"
               :elevation="6"
-              :shaped="false"
             >
               <v-card-subtitle class="text-subtitle-1 pa-1"
                 >Trend Provincia
@@ -74,28 +79,30 @@
                   hide-details
                   v-model="selProv"
                   :items="province"
-                  item-key="key"
-                  item-value="denominazione_provincia"
-                  v-on:change="upddatiTrendProvSel()"
+                  @update:model-value="selPeriodo = 0"
                   label="Provincia"
                 ></v-autocomplete>
               </v-col>
               <v-col cols="12">
                 <v-chip-group
-                  v-on:change="updPeriodo()"
                   v-model="selPeriodo"
-                  active-class="primary--text"
+                  color="primary"
                   mandatory
                 >
-                  <v-chip x-small v-for="periodo in periodi" :key="periodo">{{
+                  <v-chip size="x-small" v-for="(periodo, index) in periodi" :value="index" :key="periodo">{{
                     periodo
                   }}</v-chip>
                 </v-chip-group>
               </v-col>
 
               <!-- <p class="font-weight-black pa-2 pt-5">Provincia</p> -->
+              <v-progress-linear v-if="loadingProvince" indeterminate />
+              <v-alert v-if="provinceError" type="error">
+                Storico provinciale non disponibile.
+                <v-btn variant="text" @click="loadProvince">Riprova</v-btn>
+              </v-alert>
               <chart-province
-                ref="chartprovince"
+                v-if="datiTrendProvSel.length"
                 :chartData="datiTrendProvSel"
               ></chart-province>
             </v-card>
@@ -107,50 +114,46 @@
             cols="12"
           >
             <v-card flat class="d-flex text-center justify-center align-center">
-              <span class="subtitle-2"
+              <span class="text-subtitle-2"
                 >2020 - Luca Calcaterra - built with
               </span>
               <a href="https://vuejs.org/" target="_blank">
-                <v-img
+                <img
                   class="mx-2"
-                  src="./assets/vue-logo.svg"
-                  max-height="30"
-                  max-width="30"
-                  contain
-                ></v-img>
+                  alt="Vue" src="./assets/vue-logo.svg"
+                  height="30"
+                  width="30"
+                 />
               </a>
               +
               <a href="https://vuetifyjs.com/" target="_blank">
-                <v-img
+                <img
                   class="mx-2"
-                  src="./assets/vuetify-logo.svg"
-                  max-height="30"
-                  max-width="30"
-                  contain
-                ></v-img>
+                  alt="Vuetify" src="./assets/vuetify-logo.svg"
+                  height="30"
+                  width="30"
+                 />
               </a>
               +
               <a href="https://apexcharts.com/" target="_blank">
-                <v-img
+                <img
                   class="mx-2"
-                  src="./assets/apexchart-logo.png"
-                  max-height="30"
-                  max-width="30"
-                  contain
-                ></v-img>
+                  alt="ApexCharts" src="./assets/apexchart-logo.png"
+                  height="30"
+                  width="30"
+                 />
               </a>
               <v-spacer></v-spacer>
               <a
                 href="https://github.com/lucacalcaterra/Covid19-Dashboard-Italy/"
                 target="_blank"
               >
-                <v-img
+                <img
                   class="mx-2"
-                  src="./assets/github-logo.png"
-                  max-height="30"
-                  max-width="30"
-                  contain
-                ></v-img>
+                  alt="GitHub" src="./assets/github-logo.png"
+                  height="30"
+                  width="30"
+                 />
               </a>
             </v-card>
           </v-col>
@@ -160,189 +163,94 @@
   </v-app>
 </template>
 
-<script>
-import axios from "axios";
-import moment from "moment";
+<script setup>
+import { computed, defineAsyncComponent, watch, onMounted, ref, shallowRef } from 'vue'
+import DatiNazionali from './components/DatiNazionali.vue'
+const ChartTrendNazione = defineAsyncComponent(() => import('./components/ChartTrendNazione.vue'))
+const ItalyMap = defineAsyncComponent(() => import('./components/ItalyMap.vue'))
+const ChartProvince = defineAsyncComponent(() => import('./components/ChartProvince.vue'))
 
-// Import component
-import Loading from "vue-loading-overlay";
-// Import stylesheet
-import "vue-loading-overlay/dist/vue-loading.css";
+const isLoading = ref(true)
+const error = ref('')
+const selProv = ref('Milano')
+const selPeriodo = ref(0)
+const periodi = ['Tutto', '1 Sett.', '1 Mese', '3 Mesi', '6 Mesi']
+const jsonNote = shallowRef([])
+const jsonTrendNazione = shallowRef([])
+const jsonRegioniLatest = shallowRef([])
+const jsonProvinceLatest = shallowRef([])
+const files = shallowRef({})
+const province = computed(() => Object.keys(files.value).sort())
+const selectedRows = shallowRef([])
+const loadingProvince = ref(false)
+const provinceError = ref(false)
+const cache = new Map()
 
-import DatiNazionali from "./components/DatiNazionali";
-import ChartTrendNazione from "./components/ChartTrendNazione";
-import ItalyMap from "./components/ItalyMap";
-import ChartProvince from "./components/ChartProvince.vue";
+const datiTrendProvSel = computed(() => {
+  const rows = selectedRows.value
+  if (!rows.length || !selPeriodo.value) return rows
+  const start = new Date(rows.at(-1).date)
+  if (selPeriodo.value === 1) {
+    start.setDate(start.getDate() - 7)
+  } else {
+    const day = start.getDate()
+    start.setMonth(start.getMonth() - [1, 3, 6][selPeriodo.value - 2], 1)
+    const last = new Date(start.getFullYear(), start.getMonth() + 1, 0)
+    start.setDate(Math.min(day, last.getDate()))
+  }
+  return rows.filter(row => row.date >= start.getTime())
+})
 
-export default {
-  components: {
-    DatiNazionali,
-    ChartTrendNazione,
-    ItalyMap,
-    ChartProvince,
-    Loading,
-  },
-  /* name: "Dashboard",
-  props: {
-    source: String,
-  }, */
-  data: () => ({
-    //drawer: null,
-    isLoading: false,
-    province: [],
-    selProv: "Milano",
-    selPeriodo: "",
-    periodi: ["Tutto", "1 Sett.", "1 Mese", "3 Mesi", "6 Mesi"],
-    jsonNote: [],
-    jsonTrendNazione: [],
-    jsonNazioneLatest: [],
-    jsonProvince: [],
-    jsonProvinceLatest: [],
-    jsonRegioni: [],
-    jsonRegioniLatest: [],
-    datiTrendProvSel: [],
+async function dataset(name) {
+  const response = await fetch(`./data/${name}.json`)
+  if (!response.ok) throw new Error(name)
+  return response.json()
+}
 
-    arrPositivi: [],
+let requestId = 0
+async function loadProvince() {
+  const id = ++requestId
+  selectedRows.value = []
+  provinceError.value = false
+  loadingProvince.value = false
+  const file = files.value[selProv.value]
+  if (!file) return
+  loadingProvince.value = true
+  try {
+    const totals = cache.get(file) ?? await dataset(file)
+    if (id !== requestId) return
+    if (totals.length !== jsonTrendNazione.value.length) throw new Error(file)
+    cache.set(file, totals)
+    selectedRows.value = totals.map((total, i) => ({
+      date: Date.parse(jsonTrendNazione.value[i].data), total,
+    }))
+  } catch {
+    if (id === requestId) provinceError.value = true
+  } finally {
+    if (id === requestId) loadingProvince.value = false
+  }
+}
+watch([selProv, files], loadProvince)
 
-    chartOptions: {
-      responsive: true,
-      maintainAspectRatio: false,
-    },
-  }),
+async function loadData() {
+  error.value = ''
+  isLoading.value = true
+  const results = await Promise.allSettled([
+    dataset('national').then(({ rows, files: index }) => {
+      jsonTrendNazione.value = rows
+      files.value = index
+    }),
+    dataset('map').then(({ regions, provinces }) => {
+      jsonRegioniLatest.value = regions
+      jsonProvinceLatest.value = provinces
+    }),
+    dataset('notes').then(notes => { jsonNote.value = notes }),
+  ])
+  if (results.some(result => result.status === 'rejected')) {
+    error.value = 'Impossibile caricare tutti i dati della Protezione Civile.'
+  }
+  isLoading.value = false
+}
 
-  async created() {
-    moment.locale("it");
-
-    await this.getDatiNaz();
-    this.getProvince();
-    await this.upddatiTrendProvSel();
-  },
-  mounted() {
-    //this.isLoading=true;
-    this.$ga.page("/");
-  },
-
-  methods: {
-    getDatiNaz: async function () {
-      this.isLoading = true;
-
-      let { data: tmpJsonNote } = await axios.get(
-        "https://raw.githubusercontent.com/pcm-dpc/COVID-19/master/dati-json/dpc-covid19-ita-note.json"
-      );
-      this.jsonNote = tmpJsonNote;
-
-      let { data: tmpJsonTrendNazione } = await axios.get(
-        "https://raw.githubusercontent.com/pcm-dpc/COVID-19/master/dati-json/dpc-covid19-ita-andamento-nazionale.json"
-      );
-      this.jsonTrendNazione = tmpJsonTrendNazione;
-
-      // let { data: tmpJsonNazioneLatest } = await axios.get(
-      //   "https://raw.githubusercontent.com/pcm-dpc/COVID-19/master/dati-json/dpc-covid19-ita-andamento-nazionale-latest.json"
-      // );
-      // this.jsonNazioneLatest = tmpJsonNazioneLatest[0];
-
-      let { data: tmpJsonRegioniLatest } = await axios.get(
-        "https://raw.githubusercontent.com/pcm-dpc/COVID-19/master/dati-json/dpc-covid19-ita-regioni-latest.json"
-      );
-      this.jsonRegioniLatest = tmpJsonRegioniLatest;
-
-      let { data: tmpJsonProvince } = await axios.get(
-        "https://raw.githubusercontent.com/pcm-dpc/COVID-19/master/dati-json/dpc-covid19-ita-province.json"
-      );
-      this.jsonProvince = tmpJsonProvince;
-
-      let { data: tmpJsonProvinceLatest } = await axios.get(
-        "https://raw.githubusercontent.com/pcm-dpc/COVID-19/master/dati-json/dpc-covid19-ita-province-latest.json"
-      );
-
-      this.jsonProvinceLatest = tmpJsonProvinceLatest.filter(
-        (el) => el.lat != null
-      );
-      this.isLoading = false;
-    },
-    getProvince: function () {
-      const res = [
-        ...new Set(
-          this.jsonProvince
-            .filter((el) => el.denominazione_provincia != null)
-            .filter(
-              (el) =>
-                el.denominazione_provincia !==
-                "In fase di definizione/aggiornamento"
-            )
-            .filter(
-              (el) =>
-                el.denominazione_provincia !==
-                "Fuori Regione / Provincia Autonoma"
-            )
-            .map((el) => el.denominazione_provincia)
-        ),
-      ].sort();
-      this.province = res;
-    },
-    upddatiTrendProvSel: function () {
-      this.isLoading = true;
-
-      this.datiTrendProvSel = [];
-      const res = this.jsonProvince.filter((elem) => {
-        return elem.denominazione_provincia === this.selProv;
-      });
-      res.forEach((d) => {
-        const date = moment(d.data, "YYYYMMDD").format();
-        const {
-          totale_casi,
-          denominazione_provincia,
-          //totpositivi,
-        } = d;
-        this.datiTrendProvSel.push({
-          date,
-          total: totale_casi,
-          prov: denominazione_provincia,
-        });
-      });
-      //console.log (this.datiTrendProvSel)
-      this.isLoading = false;
-      this.selPeriodo = 0;
-      this.$refs.chartprovince.$refs.chart.resetSeries(true, true);
-    },
-    updPeriodo: function () {
-      switch (this.selPeriodo) {
-        case 0: {
-          this.$refs.chartprovince.$refs.chart.resetSeries(true, true);
-          break;
-        }
-        case 1: {
-          const start = moment().startOf("day").subtract(1, "week").valueOf();
-          const end = moment().subtract(1, "day").valueOf();
-          this.$refs.chartprovince.$refs.chart.zoomX(start, end);
-          break;
-        }
-        case 2: {
-          const start = moment().startOf("day").subtract(1, "month").valueOf();
-          const end = moment().subtract(1, "day").valueOf();
-          this.$refs.chartprovince.$refs.chart.zoomX(start, end);
-          break;
-        }
-        case 3: {
-          const start = moment().startOf("day").subtract(3, "month").valueOf();
-          const end = moment().subtract(1, "day").valueOf();
-          this.$refs.chartprovince.$refs.chart.zoomX(start, end);
-          break;
-        }
-        case 4: {
-          const start = moment().startOf("day").subtract(6, "month").valueOf();
-          const end = moment().subtract(1, "day").valueOf();
-          this.$refs.chartprovince.$refs.chart.zoomX(start, end);
-          break;
-        }
-      }
-    },
-  },
-};
+onMounted(loadData)
 </script>
-
-<style>
-/* #app {
-  background-color: var(--v-background-base);
-} */
-</style>

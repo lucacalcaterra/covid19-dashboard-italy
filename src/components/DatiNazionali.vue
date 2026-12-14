@@ -4,27 +4,26 @@
     width="100%"
     class="mx-auto pa-2"
     :elevation="6"
-    :shaped="false"
   >
     <v-row v-if="jsonNazioneOggi" class="mx-auto">
       <v-col lg="2" cols="6">
-        <v-card height="100%" class="" color="red" :elevation="6" outlined tile>
+        <v-card height="100%" class="" color="red" :elevation="6" tile>
           <v-card-title class="text-left">
-            <span class="headline font-weight-light white--text"
+            <span class="text-h6 font-weight-light text-white"
               >Attuali Positivi
             </span></v-card-title
           >
           <v-card-text
-            class="headline text-center font-weight-black white--text"
+            class="text-h6 text-center font-weight-black text-white"
             >{{ jsonNazioneOggi.totale_positivi }}</v-card-text
           >
           <v-divider style="border-color: white"></v-divider>
           <v-card-subtitle
-            class="caption text-center font-weight-light white--text"
+            class="text-caption text-center font-weight-light text-white"
             >Variazione 24h</v-card-subtitle
           >
           <v-card-text
-            class="headline text-center font-weight-light white--text"
+            class="text-h6 text-center font-weight-light text-white"
             >{{ jsonNazioneOggi.variazione_totale_positivi }}</v-card-text
           >
         </v-card>
@@ -35,26 +34,26 @@
           class=""
           color="green"
           :elevation="6"
-          outlined
+
           tile
         >
           <v-card-title class="text-left">
-            <span class="headline font-weight-light white--text"
+            <span class="text-h6 font-weight-light text-white"
               >Dimessi/Guariti
             </span></v-card-title
           >
           <v-card-text
-            class="headline text-center font-weight-black white--text"
+            class="text-h6 text-center font-weight-black text-white"
             >{{ jsonNazioneOggi.dimessi_guariti }}</v-card-text
           >
           <v-divider style="border-color: white"></v-divider>
           <v-card-subtitle
-            class="caption text-center font-weight-light white--text"
+            class="text-caption text-center font-weight-light text-white"
             >Variazione 24h</v-card-subtitle
           >
           <v-card-text
             v-if="jsonNazioneOggi.dimessi_guariti"
-            class="headline text-center font-weight-light white--text"
+            class="text-h6 text-center font-weight-light text-white"
             >{{
               jsonNazioneOggi.dimessi_guariti - jsonNazioneIeri.dimessi_guariti
             }}</v-card-text
@@ -67,26 +66,26 @@
           class=""
           color="black"
           :elevation="6"
-          outlined
+
           tile
         >
           <v-card-title class="text-left">
-            <span class="headline font-weight-light white--text"
+            <span class="text-h6 font-weight-light text-white"
               >Deceduti
             </span></v-card-title
           >
           <v-card-text
-            class="headline text-center font-weight-bold white--text"
+            class="text-h6 text-center font-weight-bold text-white"
           >
             {{ jsonNazioneOggi.deceduti }}
           </v-card-text>
           <v-divider style="border-color: white"></v-divider>
           <v-card-subtitle
-            class="caption text-center font-weight-light white--text"
+            class="text-caption text-center font-weight-light text-white"
             >Variazione 24h</v-card-subtitle
           >
           <v-card-text
-            class="headline text-center font-weight-light white--text"
+            class="text-h6 text-center font-weight-light text-white"
             >{{
               jsonNazioneOggi.deceduti - jsonNazioneIeri.deceduti
             }}</v-card-text
@@ -99,26 +98,26 @@
           class=""
           color="orange"
           :elevation="6"
-          outlined
+
           tile
         >
           <v-card-title class="text-left">
-            <span class="headline font-weight-light white--text"
+            <span class="text-h6 font-weight-light text-white"
               >Totale Casi
             </span></v-card-title
           >
           <v-card-text
-            class="headline text-center font-weight-black white--text"
+            class="text-h6 text-center font-weight-black text-white"
           >
             {{ jsonNazioneOggi.totale_casi }}</v-card-text
           >
           <v-divider style="border-color: white"></v-divider>
           <v-card-subtitle
-            class="caption text-center font-weight-light white--text"
+            class="text-caption text-center font-weight-light text-white"
             >Variazione 24h</v-card-subtitle
           >
           <v-card-text
-            class="headline text-center font-weight-light white--text"
+            class="text-h6 text-center font-weight-light text-white"
             >{{ jsonNazioneOggi.nuovi_positivi }}</v-card-text
           >
         </v-card>
@@ -126,19 +125,14 @@
       <v-col lg="4" cols="12">
         <v-card>
           <v-card-subtitle>Notizie</v-card-subtitle>
-          <v-list max-height="175px" class="overflow-y-auto">
-            <v-list-item-group>
-              <v-list-item dense v-for="(item, i) in jsonNoteCron" :key="i">
-                <v-list-item-content>
-                  <!-- <v-list-item-title v-text="item.note"> </v-list-item-title> -->
+          <v-virtual-scroll :items="jsonNoteCron" height="175" v-slot="{ item }">
+              <v-list-item density="compact">
                   <v-list-item-title class="text-left">
                     {{ formatData(item.data) }}
                   </v-list-item-title>
-                  <span class="body-2 text-justify">{{ item.note }}</span>
-                </v-list-item-content>
+                  <span class="text-body-2 text-justify">{{ item.note }}</span>
               </v-list-item>
-            </v-list-item-group>
-          </v-list>
+          </v-virtual-scroll>
         </v-card>
       </v-col>
     </v-row>
@@ -163,14 +157,14 @@ export default {
     formatData: function (data) {
       let d = new Date(data);
       //let datastr = d.getDay() + "/" + d.getMonth() + "/" + d.getFullYear();
-      return d.toLocaleString();
+      return d.toLocaleString("it-IT");
     },
   },
   mounted() {},
 
   computed: {
     jsonNoteCron() {
-      let rev = this.jsonNote;
+      const rev = [...this.jsonNote];
       return rev.reverse();
     },
 

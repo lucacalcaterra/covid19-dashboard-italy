@@ -20,53 +20,29 @@
   },
   "homepage": "https://github.com/lucacalcaterra/rcovid19-dashboard-italy",
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src vite.config.js"
   },
   "dependencies": {
-    "apexcharts": "^3.24.0",
-    "axios": "^0.21.2",
-    "leaflet": "^1.7.1",
-    "moment": "^2.29.4",
-    "vue": "^2.6.11",
-    "vue-analytics": "^5.22.1",
-    "vue-apexcharts": "^1.6.0",
-    "vue-loading-overlay": "^3.4.0",
-    "vue2-leaflet": "^2.5.2",
-    "vue2-leaflet-markercluster": "^3.1.0",
-    "vuetify": "^2.6.10"
+    "vue": "^3.5.0",
+    "vuetify": "^3.10.0",
+    "leaflet": "^1.9.4",
+    "@vue-leaflet/vue-leaflet": "^0.10.1",
+    "apexcharts": "3.54.1",
+    "vue3-apexcharts": "1.7.0",
+    "@mdi/font": "^7.4.47"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "~4.5.0",
-    "@vue/cli-plugin-eslint": "~4.5.0",
-    "@vue/cli-service": "~4.5.0",
-    "babel-eslint": "^10.1.0",
-    "eslint": "^6.7.2",
-    "eslint-plugin-vue": "^6.2.2",
-    "sass": "^1.19.0",
-    "sass-loader": "^8.0.0",
-    "vue-cli-plugin-vuetify": "~2.0.7",
-    "vue-template-compiler": "^2.6.11",
-    "vuetify-loader": "^1.3.0"
+    "vite": "^8.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "@eslint/js": "^10.0.0",
+    "globals": "^17.0.0",
+    "vue-eslint-parser": "^10.0.0"
   },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "plugin:vue/essential",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "parser": "babel-eslint"
-    },
-    "rules": {}
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not dead"
-  ]
+  "type": "module"
 }

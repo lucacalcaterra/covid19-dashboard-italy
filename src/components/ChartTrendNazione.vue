@@ -2,7 +2,7 @@
   <apexchart
     type="line"
     ref="chart"
-    min-height="520px"
+    height="520"
     width="100%"
     :options="chOptions"
     :series="chSeries"
@@ -10,8 +10,8 @@
 </template>
 
 <script>
-import VueApexCharts from "vue-apexcharts";
-var it = require("apexcharts/dist/locales/it.json");
+import VueApexCharts from "vue3-apexcharts";
+import it from "apexcharts/dist/locales/it.json";
 
 export default {
   components: {
@@ -30,7 +30,6 @@ export default {
   computed: {
     chOptions: function () {
       return {
-        ...this.chartOptions,
         ...{
           colors: ["#F44336", "#4CAF50", "#000000", "#ff9800"],
           chart: {
@@ -38,9 +37,7 @@ export default {
             type: "line",
             locales: [it],
             defaultLocale: "it",
-            /* animations: {
-              enabled: false,
-            }, */
+            animations: { enabled: false },
             //stacked: true,
             zoom: {
               enabled: false,

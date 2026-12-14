@@ -1,28 +1,18 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
-import vuetify from './plugins/vuetify';
-import VueAnalytics from 'vue-analytics';
-import { Icon } from 'leaflet';
+import vuetify from './plugins/vuetify'
+import 'leaflet/dist/leaflet.css'
 
+createApp(App).use(vuetify).mount('#app')
 
-delete Icon.Default.prototype._getIconUrl;
-Icon.Default.mergeOptions({
-  iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
-  iconUrl: require('leaflet/dist/images/marker-icon.png'),
-  shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
-});
-
-
-import 'leaflet/dist/leaflet.css';
-
-Vue.config.productionTip = false
-
-// Configuration VueAnalytics
-Vue.use(VueAnalytics, {
-  id: process.env.VUE_APP_GA
-});
-
-new Vue({
-  vuetify,
-  render: h => h(App)
-}).$mount('#app')
+const measurementId = import.meta.env.VITE_APP_GA
+if (measurementId) {
+  const script = document.createElement('script')
+  script.async = true
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId)
+  window.dataLayer = window.dataLayer || []
+  function gtag() { window.dataLayer.push(arguments) }
+  gtag('js', new Date())
+  gtag('config', measurementId)
+  document.head.appendChild(script)
+}

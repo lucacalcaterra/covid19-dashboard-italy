@@ -1,30 +1,13 @@
-import Vue from 'vue';
-import Vuetify from 'vuetify/lib';
-import it from 'vuetify/es5/locale/it';
+import 'vuetify/styles'
+import '@mdi/font/css/materialdesignicons.css'
+import { createVuetify } from 'vuetify'
+import { VAlert, VApp, VAppBar, VAutocomplete, VBtn, VCard, VCardSubtitle, VCardText, VCardTitle, VChip, VChipGroup, VCol, VContainer, VDivider, VListItem, VListItemTitle, VMain, VProgressLinear, VRow, VSkeletonLoader, VSpacer, VToolbar, VToolbarTitle, VVirtualScroll } from 'vuetify/components'
+import { Resize } from 'vuetify/directives'
+import { it } from 'vuetify/locale'
 
-//import colors from 'vuetify/lib/util/colors'
-
-
-Vue.use(Vuetify);
-
-export default new Vuetify({
-    /* theme: {
-        themes: {
-            light: {
-                primary: colors.pink.darken4,
-                secondary: colors.grey.darken1,
-                accent: '#3ea2fb',
-                error: '#dc3545',
-                petrol: '#17a499',
-                background: '#F3F3FB',
-            }
-        },
-        options: {
-            customProperties: true
-        },
-    } */
-    lang: {
-        locales: { it },
-        current: 'it'
-    }
-});
+export default createVuetify({
+  components: { VAlert, VApp, VAppBar, VAutocomplete, VBtn, VCard, VCardSubtitle, VCardText, VCardTitle, VChip, VChipGroup, VCol, VContainer, VDivider, VListItem, VListItemTitle, VMain, VProgressLinear, VRow, VSkeletonLoader, VSpacer, VToolbar, VToolbarTitle, VVirtualScroll },
+  directives: { Resize },
+  locale: { locale: 'it', messages: { it } },
+  theme: { themes: { light: { colors: { primary: '#1976d2' } } } },
+})
