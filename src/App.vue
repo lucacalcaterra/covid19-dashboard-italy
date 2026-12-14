@@ -115,7 +115,7 @@
           >
             <v-card flat class="d-flex text-center justify-center align-center">
               <span class="text-subtitle-2"
-                >2020 - Luca Calcaterra - built with
+                >{{ new Date().getFullYear() }} - Luca Calcaterra - built with
               </span>
               <a href="https://vuejs.org/" target="_blank">
                 <img
